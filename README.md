@@ -1,39 +1,45 @@
-# RatioTune - Modular Microtonal Frequency Mapper
+# RatioTune
 
-VST3/AU/Standalone plugin built with JUCE 8/C++ for microtonal exploration using equal divisions of the octave with rational approximation display.
+**Microtonal Synth and Tuning Explorer**
 
-## Core Implementation
+---
 
-**Frequency Mapping:**
+## Overview
 
-```cpp
-f(n) = baseFreq × 2^((midiNote - 69) / notesPerOctave)
-```
+- **Formats**: VST3, AU, Standalone
+- **Purpose**: Play and explore custom tunings with equal divisions of the octave (EDO)
+- **Tuning Range**: 1 to 96 notes per octave
+- **Base Frequency**: Adjustable A4 reference (20 Hz to 880 Hz)
+- **Synth Type**: Mono, sine wave oscillator with ADSR envelope
+- **Ratio Display**: Real-time rational approximations (e.g. 3/2, 5/4)
+- **Approximation Method**: Continued fractions (max denominator: 1000)
 
-**Key Components:**
+---
 
-- 1-96 equal divisions per octave
-- Base frequency: 20-880 Hz (A4 reference)
-- Sine oscillator + ADSR envelope
-- Mono synth polyphony
-- Real-time rational approximation via continued fractions
+## Example EDO Systems
 
-**Rational Approximation:**
-Displays interval ratios (e.g., `3/2`, `5/4`) for current EDO system using denominators up to 1000.
+| EDO | Description                                |
+| --- | ------------------------------------------ |
+| 12  | Standard Western tuning                    |
+| 19  | Approximates just intervals better than 12 |
+| 31  | Historical European meantone tuning        |
+| 53  | Found in Turkish and Arabic traditions     |
 
-## Project Structure
+---
 
-- `PluginProcessor.h/cpp` - Audio processing and parameter management
-- `PluginEditor.h/cpp` - GUI implementation with ratio display
-- `RatioSynthVoice.h/cpp` - Synthesizer voice with microtonal tuning
+## Requirements
 
-**Build:** CMake with JUCE 8.x
+- **MIDI Controller**: Required for input
+- **Plugin Host**: Needed for VST3/AU use
+- **Standalone**: Works without a DAW
 
-## Typical EDO Applications
+---
 
-- **12-EDO**: Standard equal temperament
-- **19-EDO**: Good just intonation approximation
-- **31-EDO**: Quarter-comma meantone
-- **53-EDO**: Historical Turkish/Arabic systems
+## Usage Notes
 
-The continued fractions algorithm provides musically meaningful ratio representations for understanding harmonic relationships in alternative tuning systems.
+- Select any EDO value from 1–96
+- Adjust A4 tuning base between 20 Hz and 880 Hz
+- Synth produces clean sine tones for clarity in pitch perception
+- Visual ratio display helps understand interval relationships
+
+

@@ -1,12 +1,15 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(GLOBAL VERSION 1.0.0)
+# Set the minimum macOS deployment target
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version" FORCE)
 
-# Add JUCE as a subdirectory (assumes JUCE is in a 'ext/juce' folder)
-add_subdirectory(ext/juce)
+project(GLOBAL VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Add JUCE as a subdirectory (assumes JUCE is in a 'ext/juce' folder)
+add_subdirectory(ext/juce)
 
 # Plugin formats to build
 juce_add_plugin(GLOBAL
@@ -49,4 +52,4 @@ target_link_libraries(GLOBAL
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
-        juce::juce_recommended_warning_flags)
+        juce::juce_recommended_warning_flags) 

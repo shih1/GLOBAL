@@ -1,11 +1,11 @@
 # === Config ===
-PLUGIN_NAME = pixel.clip.v1
+PLUGIN_NAME = GLOBAL
 
 # Allow BUILD_TYPE to be overridden: make BUILD_TYPE=Debug
 # BUILD_TYPE ?= Release
 BUILD_TYPE ?= Debug
 BUILD_DIR = build
-ARTEFACT_DIR = $(BUILD_DIR)/pixel-clip_artefacts/$(BUILD_TYPE)
+ARTEFACT_DIR = $(BUILD_DIR)/GLOBAL_artefacts/$(BUILD_TYPE)
 CMAKE_BUILD_TYPE = $(BUILD_TYPE)
 
 APPLE_ID = christophershih2@gmail.com
@@ -15,23 +15,23 @@ TEAM_ID = 8NV24GUWGA
 DEVELOPER_ID = "Developer ID Application: Christopher Jadee Shih (8NV24GUWGA)"
 DEVELOPER_ID_APP = "Developer ID Application: Christopher Jadee Shih (8NV24GUWGA)"
 
-AU_PATH = pkg-root/Library/Audio/Plug-Ins/Components/pixel.clip.v1.component
-VST3_PATH = pkg-root/Library/Audio/Plug-Ins/VST3/pixel.clip.v1.vst3
-APP_PATH = pkg-root/Applications/pixel.clip.v1.app
+AU_PATH = pkg-root/Library/Audio/Plug-Ins/Components/$(PLUGIN_NAME).component
+VST3_PATH = pkg-root/Library/Audio/Plug-Ins/VST3/$(PLUGIN_NAME).vst3
+APP_PATH = pkg-root/Applications/$(PLUGIN_NAME).app
 
 ZIP_DIR = notarize-temp
 INSTALLER_ID = Developer ID Installer: Christopher Jadee Shih (8NV24GUWGA)
 
-IDENTIFIER = com.pixel.pixel-clip
+IDENTIFIER = com.yourcompany.global
 
 VST3_BUNDLE = $(ARTEFACT_DIR)/VST3/$(PLUGIN_NAME).vst3
 AU_BUNDLE = $(ARTEFACT_DIR)/AU/$(PLUGIN_NAME).component
 STANDALONE_APP = $(ARTEFACT_DIR)/Standalone/$(PLUGIN_NAME).app
 
 PKG_ROOT = pkg-root
-PKG_PATH = dist/pixel.clip.v1.pkg
+PKG_PATH = dist/GLOBAL.pkg
 SIGNED_PKG = $(PKG_PATH)
-UNSIGNED_PKG = dist/pixel.clip.v1-unsigned.pkg
+UNSIGNED_PKG = dist/GLOBAL-unsigned.pkg
 
 
 # === Targets ===
@@ -137,4 +137,4 @@ clean:
 	rm -rf $(BUILD_DIR) $(PKG_PATH) $(PKG_ROOT) dist $(ZIP_DIR)
 
 
-.PHONY: all build sign pkg clean prepare-pkg-root dev
+.PHONY: all build sign pkg clean prepare-pkg-root dev verify notarize sign-and-notarize-binaries
