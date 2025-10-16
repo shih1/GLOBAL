@@ -135,7 +135,9 @@ RatioTuneAudioProcessorEditor::RatioTuneAudioProcessorEditor(RatioTuneAudioProce
       attackAttachment(p.apvts, "ATTACK", attackSlider),
       decayAttachment(p.apvts, "DECAY", decaySlider),
       sustainAttachment(p.apvts, "SUSTAIN", sustainSlider),
-      releaseAttachment(p.apvts, "RELEASE", releaseSlider)
+      releaseAttachment(p.apvts, "RELEASE", releaseSlider),
+      monoModeAttachment(p.apvts, "MONO_MODE", monoModeSlider)
+
 {
   setSize(700, 600);
 
@@ -166,6 +168,14 @@ RatioTuneAudioProcessorEditor::RatioTuneAudioProcessorEditor(RatioTuneAudioProce
   setupLabel(decayLabel, "Decay");
   setupLabel(sustainLabel, "Sustain");
   setupLabel(releaseLabel, "Release");
+
+  addAndMakeVisible(monoModeSlider);
+  monoModeSlider.setSliderStyle(juce::Slider::LinearHorizontal);
+  monoModeSlider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
+  monoModeSlider.setColour(juce::Slider::trackColourId, juce::Colours::grey);
+  monoModeSlider.setColour(juce::Slider::thumbColourId, juce::Colours::cyan);
+
+  setupLabel(monoModeLabel, "MONO");
 
   // Setup ratio display
   addAndMakeVisible(ratioDisplay);
@@ -255,6 +265,11 @@ void RatioTuneAudioProcessorEditor::resized()
   bounds.removeFromTop(10);
   auto keyboardArea = bounds.reduced(10, 0);
   keyboardArea.removeFromBottom(10);
+
+  auto monoArea = keyboardArea.removeFromLeft(100);
+  monoModeLabel.setBounds(monoArea.removeFromTop(20));
+  monoModeSlider.setBounds(monoArea.removeFromTop(30).reduced(5, 0));
+
   midiKeyboard.setBounds(keyboardArea);
 }
 

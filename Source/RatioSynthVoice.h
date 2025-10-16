@@ -37,6 +37,8 @@ private:
   std::atomic<float> *baseFreqParam = nullptr;
   std::atomic<float> *notesPerOctaveParam = nullptr;
 
+  bool monoMode = false;
+
   double currentSampleRate = 44100.0;
 };
 

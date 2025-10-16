@@ -108,6 +108,34 @@ void RatioTuneAudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juc
     }
 
     synth.renderNextBlock(buffer, midiMessages, 0, buffer.getNumSamples());
+    // Update mono mode state
+    isMonoMode = *apvts.getRawParameterValue("MONO_MODE") > 0.5f;
+
+    // Handle mono mode - keep only the most recently triggered voice
+    if (isMonoMode)
+    {
+        int mostRecentVoice = -1;
+
+        // Find the most recently started voice
+        for (int i = synth.getNumVoices() - 1; i >= 0; --i)
+        {
+            if (auto *voice = synth.getVoice(i))
+            {
+                if (voice->isVoiceActive())
+                {
+                    if (mostRecentVoice == -1)
+                    {
+                        mostRecentVoice = i;
+                    }
+                    else
+                    {
+                        // Stop this voice, keep only the most recent
+                        voice->stopNote(0.0f, false);
+                    }
+                }
+            }
+        }
+    }
 }
 
 bool RatioTuneAudioProcessor::hasEditor() const
@@ -159,6 +187,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout RatioTuneAudioProcessor::cre
     params.push_back(std::make_unique<AudioParameterFloat>("SUSTAIN", "Sustain", NormalisableRange<float>(0.0f, 1.0f, 0.01f), 0.7f));
     params.push_back(std::make_unique<AudioParameterFloat>("RELEASE", "Release", NormalisableRange<float>(0.001f, 3.0f, 0.001f), 0.5f));
 
+    params.push_back(std::make_unique<AudioParameterBool>("MONO_MODE", "Mono Mode", false));
     return {params.begin(), params.end()};
 }
 

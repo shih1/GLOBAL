@@ -48,7 +48,9 @@ private:
 
   juce::Slider baseFreqSlider, notesPerOctaveSlider;
   juce::Slider attackSlider, decaySlider, sustainSlider, releaseSlider;
+  juce::Slider monoModeSlider;
 
+  juce::Label monoModeLabel;
   juce::Label baseFreqLabel, notesPerOctaveLabel;
   juce::Label attackLabel, decayLabel, sustainLabel, releaseLabel;
 
@@ -58,6 +60,7 @@ private:
   juce::AudioProcessorValueTreeState::SliderAttachment decayAttachment;
   juce::AudioProcessorValueTreeState::SliderAttachment sustainAttachment;
   juce::AudioProcessorValueTreeState::SliderAttachment releaseAttachment;
+  juce::AudioProcessorValueTreeState::SliderAttachment monoModeAttachment;
 
   juce::TextEditor ratioDisplay;
   MidiKeyboardDisplay midiKeyboard;

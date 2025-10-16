@@ -38,6 +38,8 @@ public:
     juce::AudioProcessorValueTreeState apvts{*this, nullptr, "Parameters", createParameters()};
     juce::Synthesiser synth; // Public so editor can check active notes
 
+    bool isMonoMode = false;
+
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameters();
 

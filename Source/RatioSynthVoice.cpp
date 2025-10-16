@@ -85,4 +85,6 @@ void RatioSynthVoice::updateParams(juce::AudioProcessorValueTreeState &apvts)
       *apvts.getRawParameterValue("RELEASE")};
 
   adsr.setParameters(env);
+
+  monoMode = *apvts.getRawParameterValue("MONO_MODE") > 0.5f;
 }
