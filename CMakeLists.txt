@@ -1,21 +1,15 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(BetterPhase VERSION 1.0.0)
+project(GLOBAL VERSION 1.0.0)
 
-
-# Add JUCE as a subdirectory (assumes JUCE is in a 'JUCE' folder)
+# Add JUCE as a subdirectory (assumes JUCE is in a 'ext/juce' folder)
 add_subdirectory(ext/juce)
-cmake_minimum_required(VERSION 3.15)
-
-project(RatioTune VERSION 1.0.0)
-
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-
 # Plugin formats to build
-juce_add_plugin(RatioTune
+juce_add_plugin(GLOBAL
     COMPANY_NAME "YourCompany"
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
@@ -24,32 +18,31 @@ juce_add_plugin(RatioTune
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     COPY_PLUGIN_AFTER_BUILD TRUE
     PLUGIN_MANUFACTURER_CODE Ycom
-    PLUGIN_CODE Rtun
+    PLUGIN_CODE Glob 
     FORMATS AU VST3 Standalone
-    PRODUCT_NAME "RatioTune")
+    PRODUCT_NAME "GLOBAL")
 
-juce_generate_juce_header(RatioTune)
+juce_generate_juce_header(GLOBAL)
 
 # Source files
-target_sources(RatioTune
+target_sources(GLOBAL
     PRIVATE
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
         Source/RatioSynthVoice.cpp)
 
-target_include_directories(RatioTune
+target_include_directories(GLOBAL
     PRIVATE
         Source
 )
 
-
-target_compile_definitions(RatioTune
+target_compile_definitions(GLOBAL
     PUBLIC
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0)
 
-target_link_libraries(RatioTune
+target_link_libraries(GLOBAL
     PRIVATE
         juce::juce_audio_utils
         juce::juce_dsp

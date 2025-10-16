@@ -14,8 +14,8 @@ f(n) = baseFreq × 2^((midiNote - 69) / notesPerOctave)
 
 - 1-96 equal divisions per octave
 - Base frequency: 20-880 Hz (A4 reference)
-- Sawtooth oscillator + ADSR envelope
-- 8-voice polyphony
+- Sine oscillator + ADSR envelope
+- Mono synth polyphony
 - Real-time rational approximation via continued fractions
 
 **Rational Approximation:**
