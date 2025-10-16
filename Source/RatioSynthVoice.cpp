@@ -10,12 +10,17 @@ void RatioSynthVoice::startNote(int midiNoteNumber, float velocity,
   if (!baseFreqParam || !notesPerOctaveParam)
     return;
 
+  // Stop the envelope to force retrigger
+  adsr.noteOff();
+
+  // Calculate new frequency
   double frequency = getFrequencyFromMIDINote(
       midiNoteNumber,
       *baseFreqParam,
       static_cast<int>(*notesPerOctaveParam));
 
   osc.setFrequency(static_cast<float>(frequency));
+
   adsr.noteOn();
 }
 
@@ -61,12 +66,9 @@ void RatioSynthVoice::prepareToPlay(double sampleRate, int samplesPerBlock, int 
 
   osc.prepare(spec);
 
-  // Sawtooth wave
+  // Sine wave
   osc.initialise([](float x)
-                 { return juce::jmap(x,
-                                     float(-juce::MathConstants<float>::pi),
-                                     float(juce::MathConstants<float>::pi),
-                                     -1.0f, 1.0f); });
+                 { return std::sin(x); });
 
   adsr.setSampleRate(sampleRate);
 }
