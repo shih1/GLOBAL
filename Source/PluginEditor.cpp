@@ -1,6 +1,133 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
+// ============================================================================
+// MidiKeyboardDisplay Implementation
+// ============================================================================
+
+MidiKeyboardDisplay::MidiKeyboardDisplay()
+{
+  noteStates.fill(false);
+  calculateKeyPositions();
+}
+
+void MidiKeyboardDisplay::setNoteOn(int midiNote, bool isOn)
+{
+  if (midiNote >= 0 && midiNote < 128)
+  {
+    noteStates[midiNote] = isOn;
+    repaint();
+  }
+}
+
+bool MidiKeyboardDisplay::isBlackKey(int midiNote)
+{
+  int note = midiNote % 12;
+  return (note == 1 || note == 3 || note == 6 || note == 8 || note == 10);
+}
+
+void MidiKeyboardDisplay::calculateKeyPositions()
+{
+  keys.clear();
+
+  auto bounds = getLocalBounds().toFloat();
+  int numWhiteKeys = 0;
+
+  // Count white keys
+  for (int note = startNote; note <= endNote; ++note)
+  {
+    if (!isBlackKey(note))
+      numWhiteKeys++;
+  }
+
+  float whiteKeyWidth = bounds.getWidth() / numWhiteKeys;
+  float whiteKeyHeight = bounds.getHeight();
+  float blackKeyWidth = whiteKeyWidth * 0.6f;
+  float blackKeyHeight = whiteKeyHeight * 0.6f;
+
+  float xPos = 0.0f;
+
+  // Create white keys first
+  for (int note = startNote; note <= endNote; ++note)
+  {
+    if (!isBlackKey(note))
+    {
+      KeyInfo key;
+      key.note = note;
+      key.isBlack = false;
+      key.bounds = juce::Rectangle<float>(xPos, 0, whiteKeyWidth, whiteKeyHeight);
+      keys.push_back(key);
+      xPos += whiteKeyWidth;
+    }
+  }
+
+  // Create black keys on top
+  xPos = 0.0f;
+  int whiteKeyIndex = 0;
+  for (int note = startNote; note <= endNote; ++note)
+  {
+    if (!isBlackKey(note))
+    {
+      // Check if next note is black
+      if (note + 1 <= endNote && isBlackKey(note + 1))
+      {
+        KeyInfo key;
+        key.note = note + 1;
+        key.isBlack = true;
+        key.bounds = juce::Rectangle<float>(
+            xPos + whiteKeyWidth - blackKeyWidth * 0.5f,
+            0,
+            blackKeyWidth,
+            blackKeyHeight);
+        keys.push_back(key);
+      }
+      xPos += whiteKeyWidth;
+    }
+  }
+}
+
+void MidiKeyboardDisplay::resized()
+{
+  calculateKeyPositions();
+}
+
+void MidiKeyboardDisplay::paint(juce::Graphics &g)
+{
+  g.fillAll(juce::Colours::black);
+
+  // Draw white keys first
+  for (const auto &key : keys)
+  {
+    if (!key.isBlack)
+    {
+      bool isPressed = noteStates[key.note];
+      g.setColour(isPressed ? juce::Colours::lightblue : juce::Colours::white);
+      g.fillRect(key.bounds.reduced(1.0f));
+
+      g.setColour(juce::Colours::black);
+      g.drawRect(key.bounds, 1.0f);
+    }
+  }
+
+  // Draw black keys on top
+  for (const auto &key : keys)
+  {
+    if (key.isBlack)
+    {
+      bool isPressed = noteStates[key.note];
+      g.setColour(isPressed ? juce::Colours::cyan : juce::Colours::black);
+      g.fillRect(key.bounds);
+
+      g.setColour(juce::Colours::grey);
+      g.drawRect(key.bounds, 1.0f);
+    }
+  }
+}
+
+// ============================================================================
+// RatioTuneAudioProcessorEditor Implementation
+// ============================================================================
+
 RatioTuneAudioProcessorEditor::RatioTuneAudioProcessorEditor(RatioTuneAudioProcessor &p)
     : AudioProcessorEditor(&p), processor(p),
       baseFreqAttachment(p.apvts, "BASE_FREQUENCY", baseFreqSlider),
@@ -10,15 +137,17 @@ RatioTuneAudioProcessorEditor::RatioTuneAudioProcessorEditor(RatioTuneAudioProce
       sustainAttachment(p.apvts, "SUSTAIN", sustainSlider),
       releaseAttachment(p.apvts, "RELEASE", releaseSlider)
 {
-  setSize(600, 500);
+  setSize(700, 600);
 
-  // Setup sliders
+  // Setup rotary knobs
   for (auto *comp : {&baseFreqSlider, &notesPerOctaveSlider,
                      &attackSlider, &decaySlider, &sustainSlider, &releaseSlider})
   {
     addAndMakeVisible(*comp);
-    comp->setSliderStyle(juce::Slider::LinearBar);
-    comp->setTextBoxStyle(juce::Slider::TextBoxRight, false, 80, 20);
+    comp->setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
+    comp->setTextBoxStyle(juce::Slider::TextBoxBelow, false, 80, 20);
+    comp->setColour(juce::Slider::rotarySliderFillColourId, juce::Colours::cyan);
+    comp->setColour(juce::Slider::thumbColourId, juce::Colours::white);
   }
 
   // Setup labels
@@ -26,13 +155,13 @@ RatioTuneAudioProcessorEditor::RatioTuneAudioProcessorEditor(RatioTuneAudioProce
   {
     addAndMakeVisible(label);
     label.setText(text, juce::dontSendNotification);
-    label.setJustificationType(juce::Justification::centredLeft);
-    label.setFont(juce::Font(14.0f));
+    label.setJustificationType(juce::Justification::centred);
+    label.setFont(juce::Font(13.0f, juce::Font::bold));
     label.setColour(juce::Label::textColourId, juce::Colours::white);
   };
 
-  setupLabel(baseFreqLabel, "Base Frequency");
-  setupLabel(notesPerOctaveLabel, "Notes Per Octave");
+  setupLabel(baseFreqLabel, "Base Freq");
+  setupLabel(notesPerOctaveLabel, "Notes/Oct");
   setupLabel(attackLabel, "Attack");
   setupLabel(decayLabel, "Decay");
   setupLabel(sustainLabel, "Sustain");
@@ -44,12 +173,15 @@ RatioTuneAudioProcessorEditor::RatioTuneAudioProcessorEditor(RatioTuneAudioProce
   ratioDisplay.setReadOnly(true);
   ratioDisplay.setScrollbarsShown(true);
   ratioDisplay.setCaretVisible(false);
-  ratioDisplay.setFont(juce::Font("Courier New", 13.0f, juce::Font::plain));
+  ratioDisplay.setFont(juce::Font("Courier New", 12.0f, juce::Font::plain));
   ratioDisplay.setColour(juce::TextEditor::textColourId, juce::Colours::lime);
-  ratioDisplay.setColour(juce::TextEditor::backgroundColourId, juce::Colours::black);
+  ratioDisplay.setColour(juce::TextEditor::backgroundColourId, juce::Colour(0xff0a0a0a));
   ratioDisplay.setColour(juce::TextEditor::outlineColourId, juce::Colours::grey);
 
-  startTimerHz(2); // Update ratio display 2x/sec
+  // Setup MIDI keyboard display
+  addAndMakeVisible(midiKeyboard);
+
+  startTimerHz(30); // Update 30x/sec for smooth MIDI display
 }
 
 RatioTuneAudioProcessorEditor::~RatioTuneAudioProcessorEditor()
@@ -61,61 +193,116 @@ void RatioTuneAudioProcessorEditor::paint(juce::Graphics &g)
 {
   g.fillAll(juce::Colour(0xff1a1a1a));
 
+  // Header
   g.setColour(juce::Colours::white);
-  g.setFont(juce::Font(24.0f, juce::Font::bold));
-  g.drawText("RatioTune", 10, 10, 200, 30, juce::Justification::centredLeft);
+  g.setFont(juce::Font(28.0f, juce::Font::bold));
+  g.drawText("RatioTune", 15, 10, 250, 35, juce::Justification::centredLeft);
 
   g.setFont(juce::Font(12.0f));
   g.setColour(juce::Colours::grey);
-  g.drawText("Microtonal Frequency Mapper", 10, 35, 250, 20, juce::Justification::centredLeft);
+  g.drawText("Microtonal Frequency Mapper", 15, 40, 280, 20, juce::Justification::centredLeft);
+
+  // Section labels
+  g.setColour(juce::Colours::lightgrey);
+  g.setFont(juce::Font(14.0f, juce::Font::bold));
+  g.drawText("TUNING", 15, 70, 100, 20, juce::Justification::centredLeft);
+  g.drawText("ENVELOPE", 180, 70, 100, 20, juce::Justification::centredLeft);
+  g.drawText("INTERVAL RATIOS", 420, 70, 200, 20, juce::Justification::centredLeft);
 }
 
 void RatioTuneAudioProcessorEditor::resized()
 {
   auto bounds = getLocalBounds();
-  auto topSection = bounds.removeFromTop(70);
-  bounds.removeFromTop(5);
 
-  auto controlsArea = bounds.removeFromTop(180);
-  controlsArea.reduce(10, 0);
+  // Reserve space for header
+  bounds.removeFromTop(70);
 
-  auto rowHeight = 28;
-  auto labelWidth = 130;
+  // Knobs section
+  auto knobsArea = bounds.removeFromTop(140);
+  knobsArea.reduce(10, 0);
 
-  auto createRow = [&](juce::Label &label, juce::Slider &slider)
+  int knobSize = 90;
+  int spacing = 10;
+
+  auto createKnobWithLabel = [&](juce::Label &label, juce::Slider &slider)
   {
-    auto row = controlsArea.removeFromTop(rowHeight);
-    label.setBounds(row.removeFromLeft(labelWidth));
-    slider.setBounds(row.reduced(5, 2));
-    controlsArea.removeFromTop(2);
+    auto knobArea = knobsArea.removeFromLeft(knobSize + spacing);
+    label.setBounds(knobArea.removeFromTop(20));
+    slider.setBounds(knobArea.withHeight(knobSize));
   };
 
-  createRow(baseFreqLabel, baseFreqSlider);
-  createRow(notesPerOctaveLabel, notesPerOctaveSlider);
-  createRow(attackLabel, attackSlider);
-  createRow(decayLabel, decaySlider);
-  createRow(sustainLabel, sustainSlider);
-  createRow(releaseLabel, releaseSlider);
+  // Tuning knobs
+  createKnobWithLabel(baseFreqLabel, baseFreqSlider);
+  createKnobWithLabel(notesPerOctaveLabel, notesPerOctaveSlider);
+
+  knobsArea.removeFromLeft(20); // Gap between sections
+
+  // ADSR knobs
+  createKnobWithLabel(attackLabel, attackSlider);
+  createKnobWithLabel(decayLabel, decaySlider);
+  createKnobWithLabel(sustainLabel, sustainSlider);
+  createKnobWithLabel(releaseLabel, releaseSlider);
 
   bounds.removeFromTop(10);
-  ratioDisplay.setBounds(bounds.reduced(10));
+
+  // Ratio display on the right
+  auto ratioArea = bounds.removeFromRight(260);
+  ratioArea.reduce(10, 0);
+  ratioDisplay.setBounds(ratioArea.removeFromTop(bounds.getHeight() - 100));
+
+  // MIDI keyboard at bottom
+  bounds.removeFromTop(10);
+  auto keyboardArea = bounds.reduced(10, 0);
+  keyboardArea.removeFromBottom(10);
+  midiKeyboard.setBounds(keyboardArea);
 }
 
 void RatioTuneAudioProcessorEditor::timerCallback()
 {
   auto *notesParam = processor.apvts.getRawParameterValue("NOTES_PER_OCTAVE");
-  if (!notesParam)
-    return;
+  if (notesParam)
+  {
+    int notes = static_cast<int>(*notesParam);
+    static int lastNotes = -1;
+    if (notes != lastNotes)
+    {
+      ratioDisplay.setText(generateRatioDisplay(notes), juce::dontSendNotification);
+      lastNotes = notes;
+    }
+  }
 
-  int notes = static_cast<int>(*notesParam);
-  ratioDisplay.setText(generateRatioDisplay(notes), juce::dontSendNotification);
+  updateMidiKeyboard();
+}
+
+void RatioTuneAudioProcessorEditor::updateMidiKeyboard()
+{
+  // Get active notes from synth
+  for (int i = 0; i < 128; ++i)
+  {
+    bool isNoteOn = false;
+
+    // Check all synth voices for this note
+    for (int v = 0; v < processor.synth.getNumVoices(); ++v)
+    {
+      if (auto *voice = processor.synth.getVoice(v))
+      {
+        if (voice->isVoiceActive() && voice->getCurrentlyPlayingNote() == i)
+        {
+          isNoteOn = true;
+          break;
+        }
+      }
+    }
+
+    midiKeyboard.setNoteOn(i, isNoteOn);
+  }
 }
 
 juce::String RatioTuneAudioProcessorEditor::generateRatioDisplay(int N)
 {
   juce::String text;
-  text += "Interval Ratios for " + juce::String(N) + " notes per octave:\n";
-  text += juce::String::repeatedString("=", 50) + "\n\n";
+  text += "Intervals for " + juce::String(N) + "-EDO:\n";
+  text += juce::String::repeatedString("=", 35) + "\n\n";
 
   for (int i = 0; i <= N; ++i)
   {
@@ -123,13 +310,13 @@ juce::String RatioTuneAudioProcessorEditor::generateRatioDisplay(int N)
     auto rational = approximateToRational(ratio);
 
     juce::String line = "Step " + juce::String(i).paddedLeft('0', 2) + ": ";
-    line += rational.paddedRight(' ', 12);
-    line += " (" + juce::String(ratio, 4) + ")";
+    line += rational.paddedRight(' ', 10);
+    line += " (" + juce::String(ratio, 3) + ")";
 
     if (i == 0)
-      line += "  [Unison]";
+      line += " *";
     else if (i == N)
-      line += "  [Octave]";
+      line += " *";
 
     text += line + "\n";
   }
@@ -151,7 +338,7 @@ juce::String RatioTuneAudioProcessorEditor::approximateToRational(double value, 
   int k1 = 0, k2 = 1;
   double b = value;
 
-  for (int i = 0; i < 20; ++i) // Max 20 iterations
+  for (int i = 0; i < 20; ++i)
   {
     int a = static_cast<int>(std::floor(b));
 

@@ -9,7 +9,6 @@ cmake_minimum_required(VERSION 3.15)
 
 project(RatioTune VERSION 1.0.0)
 
-juce_generate_juce_header(RatioTune)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -28,6 +27,8 @@ juce_add_plugin(RatioTune
     PLUGIN_CODE Rtun
     FORMATS AU VST3 Standalone
     PRODUCT_NAME "RatioTune")
+
+juce_generate_juce_header(RatioTune)
 
 # Source files
 target_sources(RatioTune
