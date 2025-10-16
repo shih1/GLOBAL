@@ -196,18 +196,19 @@ void RatioTuneAudioProcessorEditor::paint(juce::Graphics &g)
   // Header
   g.setColour(juce::Colours::white);
   g.setFont(juce::Font(28.0f, juce::Font::bold));
-  g.drawText("RatioTune", 15, 10, 250, 35, juce::Justification::centredLeft);
+  g.drawText("GLOBAL", 15, 10, 250, 35, juce::Justification::centredLeft);
 
   g.setFont(juce::Font(12.0f));
   g.setColour(juce::Colours::grey);
   g.drawText("Microtonal Frequency Mapper", 15, 40, 280, 20, juce::Justification::centredLeft);
 
-  // Section labels
-  g.setColour(juce::Colours::lightgrey);
   g.setFont(juce::Font(14.0f, juce::Font::bold));
-  g.drawText("TUNING", 15, 70, 100, 20, juce::Justification::centredLeft);
-  g.drawText("ENVELOPE", 180, 70, 100, 20, juce::Justification::centredLeft);
-  g.drawText("INTERVAL RATIOS", 420, 70, 200, 20, juce::Justification::centredLeft);
+  g.setColour(juce::Colours::lightgrey);
+
+  int sectionLabelY = 55;
+  g.drawText("TUNING", 15, sectionLabelY, 100, 20, juce::Justification::centredLeft);
+  g.drawText("ENVELOPE", 180, sectionLabelY, 100, 20, juce::Justification::centredLeft);
+  g.drawText("INTERVAL RATIOS", 420, sectionLabelY, 200, 20, juce::Justification::centredLeft);
 }
 
 void RatioTuneAudioProcessorEditor::resized()

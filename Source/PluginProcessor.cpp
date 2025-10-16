@@ -5,7 +5,7 @@ RatioTuneAudioProcessor::RatioTuneAudioProcessor()
     : AudioProcessor(BusesProperties()
                          .withOutput("Output", juce::AudioChannelSet::stereo(), true))
 {
-    int numVoices = 1;
+    int numVoices = 8;
     for (int i = 0; i < numVoices; ++i)
         synth.addVoice(new RatioSynthVoice());
 
